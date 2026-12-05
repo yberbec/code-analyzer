@@ -33,6 +33,34 @@ java -jar target/code-analyzer.jar "C:\path\to\project" -o report.md
 java -jar target/code-analyzer.jar "C:\path\to\project" --dry-run   # stats only, doesn't call Claude
 ```
 
+### Example output
+
+Before calling Claude, the analyzer prints local stats about the repo. Here it is for an Angular project:
+
+```
+- Files analysed: 92
+- Test files: 14
+- Total lines: 31191
+- Lines by extension: .js 29418, .ts 858, .json 410, .html 259, .css 124, .md 60, .gitignore 43, .editorconfig 18, .tsbuildinfo 1
+- Largest files: .angular/cache/20.3.29/my-angular-app/vite/deps/chunk-T345TZFZ.js (5207 lines), .angular/cache/20.3.29/my-angular-app/vite/deps_ssr/chunk-AH6F5MXK.js (5081 lines), ...
+- Prompt size: 954.507 chars; omitted files: 2
+Reviewing with Claude Code (this can take a few minutes)...
+```
+
+What each line means:
+
+| Line | Meaning |
+|---|---|
+| **Files analysed** | number of text files read (dependencies, build output, binaries and lock files are skipped) |
+| **Test files** | files that look like tests (`test/` or `tests/` folders, `*Test.java`, `*.spec.ts`, `test_*.py`, ...) |
+| **Total lines** | lines of code across all analysed files |
+| **Lines by extension** | how those lines split by file type, biggest first: a quick view of the languages used |
+| **Largest files** | the 10 longest files, often the first candidates to split |
+| **Prompt size** | characters sent to Claude, and how many files were left out because they didn't fit in `--budget` |
+| **Reviewing with Claude Code** | the review is running; it can take a few minutes |
+
+When the review finishes, the full report is written to the `-o` file.
+
 | Option | Meaning |
 |---|---|
 | `-o, --output <file>` | report file (default `report.md`) |
